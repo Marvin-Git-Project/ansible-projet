@@ -1,0 +1,46 @@
+---
+# Récupération de l'image Docker Nginx qui servira de base
+# pour notre application web
+- name: Pull Nginx Docker image pour la webapp
+  community.docker.docker_image:
+    name: nginx
+    tag: latest
+    source: pull
+
+# Copie du template HTML dans un dossier temporaire
+# Le template Jinja2 sera rendu avec les variables Ansible
+- name: Créer le dossier temporaire pour la webapp
+  ansible.builtin.file:
+    path: "/tmp/{{ container_name }}"
+    state: directory
+    mode: '0755'
+
+# Déploiement du template index.html.j2 vers le dossier temporaire
+# Jinja2 remplace les variables comme ansible_distribution, ubuntu_logo...
+- name: Template index.html vers le dossier temporaire
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: "/tmp/{{ container_name }}/index.html"
+    mode: '0644'
+
+# Lancement du conteneur webapp avec Nginx
+# - container_name et app_port sont passés depuis le playbook
+# - Le conteneur est connecté au réseau custom_net créé par le rôle nginx
+# - Le dossier temporaire est monté dans le conteneur
+- name: Lancer le conteneur webapp
+  community.docker.docker_container:
+    name: "{{ container_name }}"
+    image: nginx:latest
+    state: started
+    ports:
+      - "{{ app_port }}:80"
+    networks:
+      - name: custom_net
+    volumes:
+      - "/tmp/{{ container_name }}/index.html:{{ target_dir }}/index.html:ro"
+
+# Vérification que le conteneur webapp répond bien
+- name: Vérifier que la webapp est accessible
+  ansible.builtin.uri:
+    url: "http://{{ ansible_default_ipv4.address }}:{{ app_port }}"
+    status_code: 200

@@ -1,0 +1,14 @@
+---
+- hosts: prod
+  become: true
+  roles:
+    # Le rôle Nginx est exécuté en premier car il crée
+    # le réseau Docker et lance le reverse proxy
+    - role: nginx
+
+    # Démarrage du conteneur webapp
+    - role: webapp
+      vars:
+        container_name: "webapp1"
+        app_port: 8082
+        target_dir: "/usr/share/nginx/html"

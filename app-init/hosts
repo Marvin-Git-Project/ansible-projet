@@ -1,0 +1,14 @@
+all:
+  children:
+    prod:
+      hosts:
+        client1:
+          ansible_host: 192.168.211.128
+          ansible_user: testlinux
+          ansible_ssh_private_key_file: /home/testlinux/.ssh/id_rsa
+    staging:
+      hosts:
+        client2:
+          ansible_host: 192.168.211.128
+          ansible_user: testlinux
+          ansible_ssh_private_key_file: /home/testlinux/.ssh/id_rsa
